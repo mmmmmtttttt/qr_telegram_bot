@@ -1,0 +1,7 @@
+io
+os
+pathlib
+qrcode
+asyncio
+dotenv
+aiogram

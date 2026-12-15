@@ -1,5 +1,6 @@
 import asyncio
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from aiogram import Bot, Dispatcher, F
 from aiogram.fsm.context import FSMContext
@@ -20,7 +21,8 @@ from tools import (
         generate_qr_bytes,
         )
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 admin_raw = os.getenv("ADMIN_ID", "").strip()
