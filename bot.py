@@ -2,7 +2,7 @@ import asyncio
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from aiogram import web
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
