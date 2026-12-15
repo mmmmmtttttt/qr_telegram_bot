@@ -1,7 +1,5 @@
-io
-os
-pathlib
 qrcode
 asyncio
-dotenv
+python-dotenv
 aiogram
+pillow
