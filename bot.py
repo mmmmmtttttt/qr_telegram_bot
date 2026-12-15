@@ -2,6 +2,7 @@ import asyncio
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from aiogram import web
 from aiogram import Bot, Dispatcher, F
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -39,6 +40,19 @@ user_states: dict[int, dict[str, str]] = {}
 
 class ReportState(StatesGroup):
     waiting_for_description = State()
+    
+async def health_handler(request):
+    return web.Response(text="OK")
+
+async def start_http_server():
+    port = int(os.getenv("PORT", "8080"))
+    app = web.Application()
+    app.router.add_get("/", health_handler)
+    app.router.add_get("/health", health_handler)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
 
 def build_report_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
@@ -236,6 +250,7 @@ async def handle_qr_callback(callback: CallbackQuery) -> None:
 
 async def main() -> None:
     bot = Bot(token = BOT_TOKEN)
+    await start_http_server()
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
