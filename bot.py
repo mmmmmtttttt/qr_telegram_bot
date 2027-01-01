@@ -107,6 +107,15 @@ def build_start_keyboard(user_id: int) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text="📤 شارك البوت", switch_inline_query="جرّب بوت إنشاء QR مجاناً")],
     ])
 
+def build_qr_type_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📝 نص أو رابط", callback_data="type:text"),
+         InlineKeyboardButton(text="📶 شبكة واي فاي", callback_data="type:wifi")],
+        [InlineKeyboardButton(text="👤 بطاقة اتصال", callback_data="type:vcard"),
+         InlineKeyboardButton(text="💬 رابط واتساب", callback_data="type:whatsapp")],
+        [InlineKeyboardButton(text="↩️ القائمة الرئيسية", callback_data="menu:home")],
+    ])
+
 def build_services_keyboard() -> InlineKeyboardMarkup:
     rows = [[InlineKeyboardButton(text=label, url=url)] for label, url in SERVICES_BUTTONS]
     rows.append([InlineKeyboardButton(text="↩️ القائمة الرئيسية", callback_data="menu:home")])
@@ -135,7 +144,7 @@ async def handle_menu(callback: CallbackQuery, state: FSMContext) -> None:
     if action == "home":
         await callback.message.answer("اختر من القائمة:", reply_markup=build_start_keyboard(user_id))
     elif action == "qr":
-        await callback.message.answer("أرسل النص أو الرابط الآن 👇")
+        await callback.message.answer("اختر نوع الباركود العايز تنشئه 👇", reply_markup=build_qr_type_keyboard())
     elif action == "tools":
         await callback.message.answer(
             "أدوات الأعمال:\n"
@@ -150,6 +159,25 @@ async def handle_menu(callback: CallbackQuery, state: FSMContext) -> None:
         await callback.message.answer(
             "تم الاشتراك في النشرة اليومية ✅ تصلك 9 صباحاً بتوقيت السعودية، وإلغاؤها أي وقت بـ /unsubscribe"
             if new_value else "تم إلغاء اشتراكك في النشرة. تقدر ترجع أي وقت من /start")
+
+@dp.callback_query(F.data.startswith("type:"))
+async def handle_qr_type(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
+    if not callback.message:
+        return
+    tool = (callback.data or "").split(":", 1)[1]
+    if tool == "text":
+        await state.clear()
+        await callback.message.answer("أرسل النص أو الرابط الآن 👇")
+    elif tool in ("wifi", "vcard", "whatsapp"):
+        prompts = {
+            "wifi": "أرسل اسم الشبكة وكلمة السر بهذا الشكل:\nاسم الشبكة;كلمة السر",
+            "vcard": "أرسل الاسم ورقم الجوال بهذا الشكل:\nالاسم;+9665xxxxxxxx",
+            "whatsapp": "أرسل رقم الواتساب والرسالة الجاهزة بهذا الشكل:\n9665xxxxxxxx;مرحباً، عايز أطلب",
+        }
+        await state.set_state(ToolState.waiting_input)
+        await state.update_data(tool=tool)
+        await callback.message.answer(prompts[tool])
 
 @dp.message(Command("subscribe"))
 async def cmd_subscribe(message: Message) -> None:
