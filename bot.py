@@ -20,7 +20,7 @@ from aiogram.types import (
         )
 
 import db
-from content import SERVICES_TEXT, caption_footer, daily_message
+from content import SERVICES_BUTTONS, SERVICES_TEXT, caption_footer, daily_message
 from tools import (
         QR_COLOR_LABELS,
         QR_SIZE_LABELS,
@@ -107,6 +107,11 @@ def build_start_keyboard(user_id: int) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text="📤 شارك البوت", switch_inline_query="جرّب بوت إنشاء QR مجاناً")],
     ])
 
+def build_services_keyboard() -> InlineKeyboardMarkup:
+    rows = [[InlineKeyboardButton(text=label, url=url)] for label, url in SERVICES_BUTTONS]
+    rows.append([InlineKeyboardButton(text="↩️ القائمة الرئيسية", callback_data="menu:home")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
 @dp.message(CommandStart())
 async def cmd_start(message: Message) -> None:
     user = message.from_user
@@ -127,7 +132,9 @@ async def handle_menu(callback: CallbackQuery, state: FSMContext) -> None:
     action = (callback.data or "").split(":", 1)[1]
     user_id = callback.from_user.id
     db.register_user(user_id, callback.from_user.username)
-    if action == "qr":
+    if action == "home":
+        await callback.message.answer("اختر من القائمة:", reply_markup=build_start_keyboard(user_id))
+    elif action == "qr":
         await callback.message.answer("أرسل النص أو الرابط الآن 👇")
     elif action == "tools":
         await callback.message.answer(
@@ -136,7 +143,7 @@ async def handle_menu(callback: CallbackQuery, state: FSMContext) -> None:
             "/vcard — بطاقة اتصال QR\n"
             "/whatsapp — QR رابط واتساب برسالة جاهزة")
     elif action == "services":
-        await callback.message.answer(SERVICES_TEXT)
+        await callback.message.answer(SERVICES_TEXT, reply_markup=build_services_keyboard())
     elif action == "newsletter":
         new_value = not db.is_subscribed(user_id)
         db.set_newsletter(user_id, new_value)
@@ -159,7 +166,7 @@ async def cmd_unsubscribe(message: Message) -> None:
 
 @dp.message(Command("services"))
 async def cmd_services(message: Message) -> None:
-    await message.answer(SERVICES_TEXT)
+    await message.answer(SERVICES_TEXT, reply_markup=build_services_keyboard())
 
 class ToolState(StatesGroup):
     waiting_input = State()
