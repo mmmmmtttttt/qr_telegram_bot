@@ -48,3 +48,10 @@ python bot.py
 
 * `/start` — عرض طريقة استخدام البوت | Show bot usage instructions.
 * `/qrcode` — بدء إنشاء رمز QR جديد | Start generating a new QR code.
+
+## التوسيع 2027-01-01 | Expansion
+- قاعدة بيانات SQLite (`db.py`): تسجيل المستخدمين، اشتراك النشرة، إحصائيات.
+- نشرة يومية اختيارية 9 صباحاً بتوقيت السعودية (`content.py`): نصيحة + إعلان واحد لخدمات Epic Code Tech بالتناوب، إلغاء بـ `/unsubscribe`.
+- أدوات أعمال: `/wifi` و`/vcard` و`/whatsapp`، و`/services` لعرض الخدمات، وزر مشاركة البوت.
+- للإدارة: `/stats` و`/broadcast نص` (للمشتركين فقط).
+- إصلاحات: تمرير اللون/الحجم الصحيح لتوليد QR، إزالة تأخير مصطنع 6.5 ثانية، تصحيح `requirements.txt`.

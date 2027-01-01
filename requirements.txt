@@ -1,5 +1,5 @@
-qrcode
-asyncio
+aiogram>=3.0
+qrcode[pil]
+Pillow
 python-dotenv
-aiogram
-pillow
+aiohttp
